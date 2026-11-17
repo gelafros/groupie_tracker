@@ -21,7 +21,7 @@
   </header>
   <!-- Main content area containing artist details -->
   <main class="detail-main">
-    <a href="/" class="back-link">← Back to Artists</a>
+    <a href="/" class="back-link" aria-label="Back to artists list">← Back to Artists</a>
 
     <!-- Hero section with artist image, name, and meta information -->
     <div class="detail-hero">
@@ -33,8 +33,8 @@
     </div>
 
     <!-- Members section displaying list of band members -->
-    <section>
-      <h2 class="section-title">Members</h2>
+    <section aria-labelledby="members-heading">
+      <h2 id="members-heading" class="section-title">Members</h2>
       <ul class="members-list">
         {{range .Artist.Members}}
         <li>{{.}}</li>
@@ -43,21 +43,21 @@
     </section>
 
     <!-- Concert locations section rendering Leaflet map and chronological timeline -->
-    <section>
-      <h2 class="section-title">Concert Locations</h2>
-      
+    <section aria-labelledby="locations-heading">
+      <h2 id="locations-heading" class="section-title">Concert Locations</h2>
+
       <!-- Interactive map and dynamic timeline container -->
       <div class="map-and-timeline">
-        <div id="map" class="map-container"></div>
-        <div id="timeline" class="timeline-container">
+        <div id="map" class="map-container" role="region" aria-label="Interactive concert locations map"></div>
+        <div id="timeline" class="timeline-container" aria-label="Chronological concert tour timeline">
           <h3 class="timeline-title">Chronological Path</h3>
-          <ul id="timeline-list" class="timeline-list"></ul>
+          <ul id="timeline-list" class="timeline-list" aria-live="polite"></ul>
         </div>
       </div>
 
-      <!-- Hidden original location and dates data structure. 
+      <!-- Hidden original location and dates data structure.
            This is read by static/javascript/map.js to avoid passing complex JSON from Go. -->
-      <div style="display: none;"> 
+      <div style="display: none;" aria-hidden="true">
         {{range $loc, $dates := .Artist.Relations}}
         <div class="relation-item">
           <h3 class="relation-location">{{$loc}}</h3>
@@ -70,7 +70,7 @@
     </section>
   </main>
   <footer class="site-footer">
-    <p>&copy; 2025 Groupie Tracker. Data from <a href="https://groupietrackers.herokuapp.com/api" target="_blank" rel="noopener">Groupie Trackers API</a>.</p>
+    <p>&copy; 2026 Groupie Tracker. Data from <a href="https://groupietrackers.herokuapp.com/api" target="_blank" rel="noopener">Groupie Trackers API</a>.</p>
   </footer>
 </body>
 

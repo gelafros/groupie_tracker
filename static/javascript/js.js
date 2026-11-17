@@ -8,12 +8,12 @@ let activeScope = "all";
 
 // Setup scope button listeners
 const scopeButtons = document.querySelectorAll(".scope-btn");
-scopeButtons.forEach(btn => {
+scopeButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
-    scopeButtons.forEach(b => b.classList.remove("active"));
+    scopeButtons.forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     activeScope = btn.getAttribute("data-scope");
-    
+
     // Immediately refresh suggestions and filtered artists on scope change
     if (searchInput) {
       const query = searchInput.value.trim();
@@ -75,10 +75,10 @@ if (filtersForm) {
       e.preventDefault(); // Prevent standard link navigation
       filtersForm.reset();
       if (searchInput) searchInput.value = "";
-      
+
       // Reset scope back to all
       activeScope = "all";
-      scopeButtons.forEach(b => b.classList.remove("active"));
+      scopeButtons.forEach((b) => b.classList.remove("active"));
       const allBtn = document.querySelector('.scope-btn[data-scope="all"]');
       if (allBtn) allBtn.classList.add("active");
 
@@ -111,7 +111,7 @@ async function fetchArtists() {
   try {
     searchResults.textContent = "Loading...";
 
-    // Task 08: call the backend search endpoint without reloading the page.
+    // Call the backend search endpoint asynchronously without reloading the page.
     const response = await fetch(`/api/search?${params.toString()}`);
     if (!response.ok) {
       throw new Error("Search request failed");
@@ -132,7 +132,7 @@ function renderArtists(artists) {
     return;
   }
 
-  // Task 08: redraw only the artist grid with the returned JSON results.
+  // Redraw only the artist grid with the returned JSON results.
   artistsGrid.innerHTML = artists
     .map(
       (artist) => `
@@ -184,13 +184,13 @@ async function fetchSuggestions(query) {
     }
 
     // Send request to server and await response
-    let response = await fetch(url);
+    const response = await fetch(url);
     if (!response.ok) {
       throw new Error("Suggestions request failed");
     }
 
     // Parse response body as JSON
-    let suggestionsList = await response.json();
+    const suggestionsList = await response.json();
 
     if (suggestionsList.length === 0) {
       searchSuggestions.innerHTML = "";
@@ -202,11 +202,11 @@ async function fetchSuggestions(query) {
     let newHtml = "";
 
     // Loop through each suggestion sent by the server
-    for (let item of suggestionsList) {
-      let val = item.value;      // E.g., "Phil Collins"
-      let type = item.type;      // E.g., "member"
-      let info = item.info;      // E.g., "Genesis"
-      let id = item.artistId;    // E.g., 10
+    for (const item of suggestionsList) {
+      const val = item.value;      // E.g., "Phil Collins"
+      const type = item.type;      // E.g., "member"
+      const info = item.info;      // E.g., "Genesis"
+      const id = item.artistId;    // E.g., 10
 
       // Highlight the matching part in the value (case-insensitive)
       let highlightedVal = escapeHtml(val);
@@ -216,10 +216,10 @@ async function fetchSuggestions(query) {
         highlightedVal = escapeHtml(val).replace(regex, '<span class="match-highlight">$1</span>');
       }
 
-      let infoSpan = info ? ` <span class="match-info">(${escapeHtml(info)})</span>` : "";
+      const infoSpan = info ? ` <span class="match-info">(${escapeHtml(info)})</span>` : "";
 
       newHtml += `
-        <div class="suggestion-item" data-artist-id="${id}">
+        <div class="suggestion-item" role="option" data-artist-id="${id}">
           <div class="suggestion-left">
             <span class="match-value">${highlightedVal}</span>${infoSpan}
           </div>
@@ -234,7 +234,7 @@ async function fetchSuggestions(query) {
 
     // Add click listeners to items to navigate directly to the artist detail
     const items = searchSuggestions.querySelectorAll(".suggestion-item");
-    items.forEach(item => {
+    items.forEach((item) => {
       item.addEventListener("click", () => {
         const artistId = item.getAttribute("data-artist-id");
         if (artistId) {
@@ -261,10 +261,11 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-// Keyboard shortcut: Press "/" to focus the search input (Schneiderman Rule #2)
+// Keyboard shortcut: Press "/" to focus the search input (Shneiderman Rule #2)
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
     e.preventDefault();
     if (searchInput) searchInput.focus();
   }
 });
+

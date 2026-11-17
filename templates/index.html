@@ -14,13 +14,13 @@
     <h1 class="site-title"><a href="/">Groupie Tracker</a></h1>
   </header>
   <main class="home-main">
-    <section class="search-section">
+    <section class="search-section" aria-label="Search artists">
       <div class="search-input-wrapper">
         <input class="search-input" type="text" id="searchInput" aria-label="Search artists" placeholder="Search artists…" autocomplete="off" title="Press / to focus">
-        <div class="suggestions-dropdown" id="searchSuggestions"></div>
+        <div class="suggestions-dropdown" id="searchSuggestions" role="listbox" aria-label="Search suggestions"></div>
       </div>
 
-      <div class="search-scope-container">
+      <div class="search-scope-container" role="group" aria-label="Search scope">
         <button type="button" class="scope-btn active" data-scope="all">All</button>
         <button type="button" class="scope-btn" data-scope="artist/band">Bands</button>
         <button type="button" class="scope-btn" data-scope="member">Members</button>
@@ -31,30 +31,30 @@
 
       <div class="search-results" id="searchResults" aria-live="polite"></div>
     </section>
-    <form method="GET" action="/" class="filters-form">
+    <form method="GET" action="/" class="filters-form" aria-label="Filter artists">
       <h2>Filters</h2>
       <!-- filter creation date -->
       <div class="filter-group">
-        <label>Creation Date:</label>
+        <label for="creationDateMin">Creation Date:</label>
         <div class="range-inputs">
-          <input type="number" name="creationDateMin" placeholder="Min Year (e.g. 1950)" min="1900" max="2026">
+          <input type="number" id="creationDateMin" name="creationDateMin" aria-label="Minimum creation year" placeholder="Min Year (e.g. 1950)" min="1900" max="2026">
           <span>to</span>
-          <input type="number" name="creationDateMax" placeholder="Max Year (e.g. 2026)" min="1900" max="2026">
+          <input type="number" id="creationDateMax" name="creationDateMax" aria-label="Maximum creation year" placeholder="Max Year (e.g. 2026)" min="1900" max="2026">
         </div>
       </div>
       <!-- filter first album year -->
       <div class="filter-group">
-        <label>First Album Year:</label>
+        <label for="firstAlbumMin">First Album Year:</label>
         <div class="range-inputs">
-          <input type="number" name="firstAlbumMin" placeholder="Min Year (e.g. 1960)" min="1900" max="2026">
+          <input type="number" id="firstAlbumMin" name="firstAlbumMin" aria-label="Minimum first album year" placeholder="Min Year (e.g. 1960)" min="1900" max="2026">
           <span>to</span>
-          <input type="number" name="firstAlbumMax" placeholder="Max Year (e.g. 2026)" min="1900" max="2026">
+          <input type="number" id="firstAlbumMax" name="firstAlbumMax" aria-label="Maximum first album year" placeholder="Max Year (e.g. 2026)" min="1900" max="2026">
         </div>
       </div>
       <!-- filter number of members -->
       <div class="filter-group">
-        <label>Number of Members:</label>
-        <div class="checkbox-group">
+        <label id="membersGroupLabel">Number of Members:</label>
+        <div class="checkbox-group" role="group" aria-labelledby="membersGroupLabel">
           <label><input type="checkbox" name="members" value="1"> 1</label>
           <label><input type="checkbox" name="members" value="2"> 2</label>
           <label><input type="checkbox" name="members" value="3"> 3</label>
@@ -76,7 +76,7 @@
         <a href="/" class="btn-reset">Reset</a>
       </div>
     </form>
-    <section class="artists-grid" id="artistsGrid">
+    <section class="artists-grid" id="artistsGrid" aria-label="Artists list">
       {{range .Artists}}
       <a class="artist-card" href="/artist?id={{.ID}}">
         <img class="card-image" src="{{.Image}}" alt="{{.Name}}" loading="lazy">
@@ -91,7 +91,7 @@
     </section>
   </main>
   <footer class="site-footer">
-    <p>&copy; Groupie Tracker. Data from <a href="https://groupietrackers.herokuapp.com/api" target="_blank" rel="noopener">Groupie Trackers API</a>.</p>
+    <p>&copy; 2026 Groupie Tracker. Data from <a href="https://groupietrackers.herokuapp.com/api" target="_blank" rel="noopener">Groupie Trackers API</a>.</p>
   </footer>
   <script src="/static/javascript/js.js"></script>
 </body>

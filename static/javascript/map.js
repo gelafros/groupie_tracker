@@ -4,30 +4,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const relationItems = document.querySelectorAll(".relation-item");
     const events = [];
 
-    relationItems.forEach(item => {
+    relationItems.forEach((item) => {
         // Retrieve the location string (e.g., "north-carolina-usa")
-        let locText = item.querySelector(".relation-location").innerText;
-        
+        const locText = item.querySelector(".relation-location").innerText;
+
         // Clean the location: replace underscores/hyphens with spaces for better geocoding compatibility
-        let cleanLoc = locText.replace(/[-_]/g, ' ');
-        
+        const cleanLoc = locText.replace(/[-_]/g, " ");
+
         // Retrieve and process each concert date listed under this location
         const dateItems = item.querySelectorAll(".relation-dates li");
-        dateItems.forEach(dateItem => {
+        dateItems.forEach((dateItem) => {
             // Strip any leading asterisks if present in the source dataset
-            let dateText = dateItem.innerText.replace('*', '').trim(); 
-            
+            const dateText = dateItem.innerText.replace("*", "").trim();
+
             // Parse date in DD-MM-YYYY format
-            let parts = dateText.split('-');
+            const parts = dateText.split("-");
             let dateObj;
             if (parts.length === 3) {
-                // Javascript Date constructor uses 0-indexed months (0 = January, 11 = December)
+                // JavaScript Date constructor uses 0-indexed months (0 = January, 11 = December)
                 dateObj = new Date(parts[2], parts[1] - 1, parts[0]);
             } else {
                 // Fallback to current date if format is invalid
-                dateObj = new Date(); 
+                dateObj = new Date();
             }
-            
+
             // Store the compiled event object
             events.push({
                 locationStr: locText,      // Raw location name (used in CSS/HTML queries)
@@ -93,11 +93,14 @@ document.addEventListener("DOMContentLoaded", () => {
     // Performs geocoding by querying the Nominatim OpenStreetMap REST API.
     async function geocode(location) {
         // Check if a custom mapped address exists; if not, query the cleaned location string
-        let query = customQueryMap[location.toLowerCase()] || location;
+        const query = customQueryMap[location.toLowerCase()] || location;
         const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`;
-        
+
         try {
             const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Geocoding request failed with status ${response.status}`);
+            }
             const data = await response.json();
             if (data && data.length > 0) {
                 // Return latitude and longitude as floats
