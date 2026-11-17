@@ -1,6 +1,27 @@
+# Compiled binaries
+groupie-tracker
+groupie_tracker
+main
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
 *.test
+
+# Output of the go coverage tool
 *.out
+
+# Go workspace file
+go.work
+
+# Environment & IDE files
 .env
 .DS_Store
 .vscode/
 .idea/
+*.swp
+*~
+
