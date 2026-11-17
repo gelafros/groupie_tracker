@@ -514,3 +514,33 @@ func TestRenderError_500(t *testing.T) {
 		t.Error("expected response body to contain the error message")
 	}
 }
+
+// ============================================================================
+// Method Not Allowed (405) Tests
+// ============================================================================
+
+// TestHandlers_MethodNotAllowed verifies that non-GET requests to routes
+// return HTTP 405 Method Not Allowed.
+func TestHandlers_MethodNotAllowed(t *testing.T) {
+	tests := []struct {
+		name    string
+		path    string
+		handler http.HandlerFunc
+	}{
+		{"home POST", "/", homeHandler},
+		{"artist POST", "/artist?id=1", artistHandler},
+		{"search POST", "/api/search?q=queen", searchHandler},
+		{"suggestions POST", "/api/suggestions?q=queen", suggestionsHandler},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodPost, tc.path, nil)
+			rr := httptest.NewRecorder()
+			tc.handler(rr, req)
+			if rr.Code != http.StatusMethodNotAllowed {
+				t.Errorf("%s: expected status 405, got %d", tc.name, rr.Code)
+			}
+		})
+	}
+}

@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"bytes"
 	"encoding/json"
 	"html/template"
 	"net/http"
@@ -11,7 +12,6 @@ import (
 
 // renderError is a helper function to render a user-friendly error page.
 func renderError(w http.ResponseWriter, status int, title, message string) {
-	w.WriteHeader(status)
 	tmpl, err := template.ParseFiles("templates/error.html")
 	if err != nil {
 		http.Error(w, message, status)
@@ -22,7 +22,14 @@ func renderError(w http.ResponseWriter, status int, title, message string) {
 		Title   string
 		Message string
 	}{status, title, message}
-	tmpl.Execute(w, data)
+	var buf bytes.Buffer
+	if err := tmpl.Execute(&buf, data); err != nil {
+		http.Error(w, message, status)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	_, _ = buf.WriteTo(w)
 }
 
 // homeHandler parses and serves the index.html template for the root route.
@@ -31,6 +38,10 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 	// Ensure that only the exact root path "/" is handled here to prevent it from acting as a catch-all
 	if r.URL.Path != "/" {
 		renderError(w, http.StatusNotFound, "Not Found", "The page you are looking for does not exist.")
+		return
+	}
+	if r.Method != http.MethodGet {
+		renderError(w, http.StatusMethodNotAllowed, "Method Not Allowed", "Only GET requests are allowed.")
 		return
 	}
 
@@ -105,18 +116,24 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Render the template with the filtered bands
-	err = output.Execute(w, data)
-	// Handle any errors that occur during template execution
-	if err != nil {
+	// Render the template into a buffer first to avoid partial writes on error
+	var buf bytes.Buffer
+	if err := output.Execute(&buf, data); err != nil {
 		renderError(w, http.StatusInternalServerError, "Internal Server Error", "Template execution failed.")
 		return
 	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = buf.WriteTo(w)
 }
 
 // artistHandler handles the individual artist details page.
 // It retrieves the artist ID from query parameters and finds the corresponding pre-formatted BandInfo.
 func artistHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		renderError(w, http.StatusMethodNotAllowed, "Method Not Allowed", "Only GET requests are allowed.")
+		return
+	}
+
 	// Parse the query parameter "id"
 	idStr := r.URL.Query().Get("id")
 	id, err := strconv.Atoi(idStr)
@@ -156,15 +173,24 @@ func artistHandler(w http.ResponseWriter, r *http.Request) {
 		Artist: foundBand,
 	}
 
-	// Execute and render the artist page
-	if err := tmpl.Execute(w, data); err != nil {
+	// Execute into a buffer first to avoid partial writes on error
+	var buf bytes.Buffer
+	if err := tmpl.Execute(&buf, data); err != nil {
 		renderError(w, http.StatusInternalServerError, "Internal Server Error", "Template execution failed.")
+		return
 	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = buf.WriteTo(w)
 }
 
 // searchHandler handles asynchronous requests for filtering and searching.
 // It returns a JSON array of artists matching all selected criteria for the frontend live search.
 func searchHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
 	// Parse standard filters (year ranges, members, locations)
 	filters := ParseFilters(r)
 
@@ -291,13 +317,19 @@ func searchHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// suggestionsHandler handles asynchronous requests for suggestions
+// suggestionsHandler handles asynchronous requests for autocomplete search suggestions.
+// It returns a sorted JSON array of SearchSuggestion items matching the query and scope.
 func suggestionsHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
 	query := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
 	scope := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("scope")))
 	if query == "" {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode([]SearchSuggestion{})
+		_ = json.NewEncoder(w).Encode([]SearchSuggestion{})
 		return
 	}
 

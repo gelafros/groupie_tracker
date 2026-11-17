@@ -60,8 +60,8 @@ func StartServer() {
 		cachedRelationsMap[r.ID] = r
 	}
 
-	// Pre-process and cache artist data to resolve Bottleneck #2
-	// This runs exactly once on server startup, shifting computational overhead from request-time to build-time.
+	// Pre-process and cache artist data on server startup, shifting computational
+	// overhead from request-time to initialization-time.
 	processedArtists = make([]ProcessedArtist, len(cachedArtists))
 	for i, artist := range cachedArtists {
 		// 1. Pre-parse the First Album year.
@@ -153,7 +153,7 @@ func StartServer() {
 	handler.HandleFunc("/api/search", searchHandler)
 	// Register the suggestions API for client-side asynchronous suggestions
 	handler.HandleFunc("/api/suggestions", suggestionsHandler)
-	// Handle the css call
+	// Serve static assets (CSS and JavaScript)
 	fileserver := http.FileServer(http.Dir("./static"))
 	handler.Handle("/static/", http.StripPrefix("/static", fileserver))
 
