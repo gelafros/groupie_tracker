@@ -33,7 +33,7 @@ func fetchJSON(url string, target any) error {
 
 // FetchArtists requests and decodes the list of musical artists and bands from the API.
 func FetchArtists() ([]Artist, error) {
-	url := "https://groupietrackers.herokuapp.com/api/artists"
+	url := "https://groupietrackers.01edu.ai/api/artists"
 	var artists []Artist
 	if err := fetchJSON(url, &artists); err != nil {
 		return nil, err
@@ -43,7 +43,7 @@ func FetchArtists() ([]Artist, error) {
 
 // FetchLocations requests and decodes the locations wrapper index from the API.
 func FetchLocations() (LocationsIndex, error) {
-	url := "https://groupietrackers.herokuapp.com/api/locations"
+	url := "https://groupietrackers.01edu.ai/api/locations"
 	var locations LocationsIndex
 	if err := fetchJSON(url, &locations); err != nil {
 		return LocationsIndex{}, err
@@ -53,7 +53,7 @@ func FetchLocations() (LocationsIndex, error) {
 
 // FetchDates requests and decodes the concert dates wrapper index from the API.
 func FetchDates() (DatesIndex, error) {
-	url := "https://groupietrackers.herokuapp.com/api/dates"
+	url := "https://groupietrackers.01edu.ai/api/dates"
 	var dates DatesIndex
 	if err := fetchJSON(url, &dates); err != nil {
 		return DatesIndex{}, err
@@ -63,7 +63,7 @@ func FetchDates() (DatesIndex, error) {
 
 // FetchRelations requests and decodes the locations-to-dates relation wrapper index from the API.
 func FetchRelations() (RelationsIndex, error) {
-	url := "https://groupietrackers.herokuapp.com/api/relation"
+	url := "https://groupietrackers.01edu.ai/api/relation"
 	var relations RelationsIndex
 	if err := fetchJSON(url, &relations); err != nil {
 		return RelationsIndex{}, err
